@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Generate and validate synthetic South African ID-format test numbers locally in your browser. Format and Luhn checksum only.">
+<meta property="og:title" content="SA ID Test Generator & Validator">
+<meta property="og:description" content="Synthetic test data only. Local format and checksum validation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qiniso208.github.io/sa-id-toolkit/">
+<meta property="og:site_name" content="SA ID Toolkit">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SA ID Test Generator & Validator">
+<meta name="twitter:description" content="Synthetic South African ID-format numbers for testing. Local format and checksum validation.">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1b18" media="(prefers-color-scheme: dark)">
+<title>SA ID Test Generator &amp; Validator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233d6b4f'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='46' font-weight='600' fill='%23faf9f5' text-anchor='middle'%3ESA%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#faf9f5;--surface:#fff;--surface-alt:#f6f4ed;
+  --border:#e6e3d9;--border-strong:#d4d0c2;
+  --text:#2c2a24;--text-muted:#66635d;--text-subtle:#6f6c64;
+  --accent:#3d6b4f;--accent-hover:#2f5640;--accent-bg:#ebf1ec;--on-accent:#faf9f5;
+  --red:#a8422d;--red-bg:#fbeae5;
+  --amber:#8c7030;--amber-bg:#faf4e5;--amber-border:#ecdfbe;--amber-text:#6b5524;--amber-strong:#4d3d15;
+  --font-serif:'Iowan Old Style','Charter','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif;
+  --font-sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1b18;--surface:#26241f;--surface-alt:#2d2b25;
+    --border:#3a3730;--border-strong:#4d4a40;
+    --text:#ece9df;--text-muted:#aaa69b;--text-subtle:#9a968b;
+    --accent:#6fae89;--accent-hover:#86c1a0;--accent-bg:#23332a;--on-accent:#14211a;
+    --red:#e28b78;--red-bg:#3a2520;
+    --amber:#d2b265;--amber-bg:#312a17;--amber-border:#4d4223;--amber-text:#e0c98f;--amber-strong:#f1e0b0;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:15px;line-height:1.6;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:48px 28px 80px}
+
+.top{display:flex;align-items:center;gap:12px;margin-bottom:56px}
+.logo{width:32px;height:32px;border-radius:8px;flex-shrink:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--font-serif);font-weight:600;font-size:13px}
+.brand{font-weight:600}
+.brand small{display:block;color:var(--text-muted);font-weight:400;font-size:12.5px}
+.tag{margin-left:auto;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+
+.hero{margin-bottom:36px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1{font-family:var(--font-serif);font-size:40px;line-height:1.15;font-weight:500;letter-spacing:-.01em;margin:0 0 16px}
+.hero p{font-size:17px;line-height:1.55;color:var(--text-muted);margin:0;max-width:620px}
+
+.notice{display:flex;gap:12px;padding:14px 16px;background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:10px;font-size:13px;line-height:1.55;color:var(--amber-text);margin-bottom:32px}
+.notice p{margin:0}
+.notice b{color:var(--amber-strong);font-weight:600}
+.notice svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--amber)}
+
+.tabs{display:inline-flex;padding:3px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;margin-bottom:24px}
+.tab{font:inherit;font-size:13.5px;font-weight:500;color:var(--text-muted);background:transparent;border:0;padding:7px 18px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px}
+.card-head{margin-bottom:24px}
+.card-head h2{font-family:var(--font-serif);font-size:20px;font-weight:500;margin:0 0 4px}
+.card-head p{margin:0;font-size:14px;color:var(--text-muted)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mb{margin-bottom:16px}
+label{font-size:13px;font-weight:500}
+input,select{font:inherit;font-size:14px;padding:9px 12px;height:40px;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;color:var(--text);transition:border-color .15s}
+input::placeholder{color:var(--text-subtle)}
+input:focus,select:focus{border-color:var(--accent)}
+input[aria-invalid="true"]{border-color:var(--red)}
+select{appearance:none;cursor:pointer;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#idInput{font-family:var(--font-mono);font-size:15px;letter-spacing:.06em}
+.field-error{margin:0 0 14px;font-size:13px;color:var(--red)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:500;height:42px;padding:0 18px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap}
+.btn svg{width:15px;height:15px;flex-shrink:0}
+.btn:active{transform:translateY(.5px)}
+.btn-primary{background:var(--accent);color:var(--on-accent);width:100%}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+.btn-secondary:hover{background:var(--surface-alt)}
+.btn-small{height:32px;padding:0 12px;font-size:12.5px;gap:6px;border-radius:6px}
+.btn-small svg{width:13px;height:13px}
+.row{display:flex;gap:10px;margin-top:10px}
+.row .btn-primary{flex:1}
+
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.sample{background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.sample-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sample-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-subtle)}
+.idnum{font-family:var(--font-mono);font-size:17px;font-weight:600;letter-spacing:.06em;word-break:break-all}
+.sample-meta{font-size:12px;color:var(--text-muted)}
+.sample .btn{align-self:flex-start}
+.samples-actions{display:flex;gap:8px;margin-top:16px}
+
+.pill{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.pass{background:var(--accent-bg);color:var(--accent)}
+.pill.fail{background:var(--red-bg);color:var(--red)}
+.pill.neutral{background:var(--surface);color:var(--text-muted);border:1px solid var(--border)}
+
+.result{margin-top:24px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.result-head{display:flex;align-items:center;gap:10px;padding:14px 18px;font-size:14px;font-weight:500;border-bottom:1px solid var(--border)}
+.result-head.pass{background:var(--accent-bg);color:var(--accent)}
+.result-head.fail{background:var(--red-bg);color:var(--red)}
+.result-head .icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:var(--bg)}
+.result-head.pass .icon{background:var(--accent)}
+.result-head.fail .icon{background:var(--red)}
+.result-head .icon svg{width:12px;height:12px}
+.checks{list-style:none;padding:6px 18px;margin:0}
+.checks li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.checks li:last-child{border-bottom:0}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-top:1px solid var(--border)}
+.details>div{background:var(--surface);padding:12px 18px}
+.details span{display:block;margin-bottom:3px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-subtle)}
+.details b{font-size:13.5px;font-weight:500}
+.disclaimer{margin:0;padding:12px 18px 16px;font-size:12px;color:var(--text-muted);background:var(--surface-alt);border-top:1px solid var(--border)}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:100;display:flex;align-items:center;gap:8px;padding:10px 18px;background:var(--text);color:var(--bg);border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.2);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .dot{width:6px;height:6px;border-radius:50%;background:#6fae89;flex-shrink:0}
+.toast.bad .dot{background:#e28b78}
+.foot{margin-top:40px;text-align:center;font-size:12px;color:var(--text-muted);line-height:1.7}
+.foot span{display:block}
+
+@media (max-width:640px){
+  .wrap{padding:32px 20px 56px}
+  .top{margin-bottom:40px}
+  h1{font-size:30px}
+  .hero p{font-size:15.5px}
+  .grid,.samples,.details{grid-template-columns:1fr}
+  .card{padding:20px}
+  .row{flex-direction:column}
+  .row .btn-secondary{width:100%}
+  .tag{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <div class="logo" aria-hidden="true">SA</div>
+    <div class="brand">SA ID Toolkit<small>Generator &middot; Validator &middot; Developer utility</small></div>
+    <span class="tag">Test data only</span>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Developer utility</div>
+    <h1>Generate &amp; validate South African ID test numbers</h1>
+    <p>Create synthetic 13-digit ID-format numbers for testing, or check the structure and Luhn checksum of any number &mdash; entirely in your browser, with nothing uploaded.</p>
+  </section>
+
+  <div class="notice" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <p><b>Test data only.</b> Generated numbers are synthetic and are not issued or verified by Home Affairs. South African IDs have no reserved test range, so a generated number may coincidentally match a real person&rsquo;s. Never use them for identity checks, applications, financial services, or to impersonate anyone. This tool validates format and checksum only &mdash; it cannot confirm a person&rsquo;s identity or official registration.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Tool mode" id="tablist">
+    <button class="tab" id="genTab" type="button" role="tab" aria-selected="true" aria-controls="generator" tabindex="0">Generate</button>
+    <button class="tab" id="valTab" type="button" role="tab" aria-selected="false" aria-controls="validator" tabindex="-1">Validate</button>
+  </div>
+
+  <section class="card" id="generator" role="tabpanel" aria-labelledby="genTab" tabindex="0">
+    <div class="card-head">
+      <h2>Generate synthetic samples</h2>
+      <p>Pick the parameters &mdash; each number is built with a valid Luhn check digit.</p>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="dob">Date of birth</label>
+        <input id="dob" type="date" value="1990-01-01" aria-describedby="genError">
+      </div>
+      <div class="field">
+        <label for="gender">Gender sequence</label>
+        <select id="gender">
+          <option value="F">Female (0000&ndash;4999)</option>
+          <option value="M" selected>Male (5000&ndash;9999)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="citizenship">Citizenship indicator</label>
+        <select id="citizenship">
+          <option value="0">SA citizen (0)</option>
+          <option value="1">Permanent resident / non-citizen (1)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="quantity">How many samples?</label>
+        <select id="quantity">
+          <option>1</option>
+          <option selected>3</option>
+          <option>5</option>
+          <option>10</option>
+          <option>25</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="field-error" id="genError" role="alert" hidden></p>
+
+    <button class="btn btn-primary" id="generate" type="button">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8z"/></svg>
+      Generate synthetic samples
+    </button>
+
+    <div id="generated" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="validator" role="tabpanel" aria-labelledby="valTab" tabindex="0" hidden>
+    <div class="card-head">
+      <h2>Validate a number</h2>
+      <p>Checks structure, date, citizenship indicator, register index and Luhn checksum. Spaces and dashes are ignored.</p>
+    </div>
+
+    <div class="field mb">
+      <label for="idInput">13-digit ID-format number</label>
+      <input id="idInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+             placeholder="e.g. 8001015009087" aria-describedby="valError">
+    </div>
+
+    <p class="field-error" id="valError" role="alert" hidden></p>
+
+    <div class="row">
+      <button class="btn btn-primary" id="validate" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Validate number
+      </button>
+      <button class="btn btn-secondary" id="example" type="button">Load example</button>
+    </div>
+
+    <div id="validationResult" aria-live="polite"></div>
+  </section>
+
+  <footer class="foot">
+    <span>All generation and validation runs locally in your browser. No number is uploaded or stored.</span>
+    <span>Synthetic test data only &mdash; not affiliated with the Department of Home Affairs.</span>
+    <span>Limitation: the ID stores only a two-digit year, so dates are read within the last 100 years.</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="dot"></span><span class="msg"></span></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const pad2 = n => String(n).padStart(2, '0');
+  // toISOString() shifts the day in non-UTC zones; format from local parts instead
+  const localISO = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+  // computed on demand so a tab left open past midnight doesn't go stale
+  const now = () => new Date();
+  const todayISO = () => localISO(now());
+
+  // Earliest DOB whose 2-digit year decodes back to the same century.
+  // (YY <= current YY reads as 20YY, so e.g. 1926 would round-trip to 2026.)
+  const minISO = () => `${now().getFullYear() - 99}-01-01`;
+
+  // Single source of truth for the century rule
+  const resolveYear = yy => (yy <= now().getFullYear() % 100 ? 2000 + yy : 1900 + yy);
+
+  // Luhn mod-10: odd 0-based indexes are doubled and collapsed to one digit.
+  // Parity is correct here because ID length is fixed at 13.
+  const luhnSum = s => [...s].reduce((sum, ch, i) => {
+    let n = +ch;
+    if (i % 2 === 1) { n *= 2; if (n > 9) n -= 9; }
+    return sum + n;
+  }, 0);
+  const luhnDigit = first12 => String((10 - (luhnSum(first12) % 10)) % 10);
+  const luhnValid = id13 => luhnSum(id13) % 10 === 0;
+
+  // Date(y, m, d) rolls invalid days over (Feb 31 -> Mar 3), so re-check the parts
+  function validDate(yymmdd) {
+    const yy = +yymmdd.slice(0, 2), mm = +yymmdd.slice(2, 4), dd = +yymmdd.slice(4, 6);
+    if (mm < 1 || mm > 12 || dd < 1) return false;
+    const year = resolveYear(yy);
+    const d = new Date(year, mm - 1, dd);
+    if (d.getFullYear() !== year || d.getMonth() !== mm - 1 || d.getDate() !== dd) return false;
+    return d <= now();
+  }
+
+  const dateToYYMMDD = iso => iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8, 10);
+
+  function buildId(isoDate, gender, citizenship) {
+    // 0000-4999 female, 5000-9999 male
+    const serial = gender === 'F'
+      ? Math.floor(Math.random() * 5000)
+      : 5000 + Math.floor(Math.random() * 5000);
+    // register index is almost always 8, occasionally 9 in older records
+    const register = Math.random() < 0.85 ? '8' : '9';
+    const first12 = dateToYYMMDD(isoDate) + String(serial).padStart(4, '0') + citizenship + register;
+    return first12 + luhnDigit(first12);
+  }
+
+  function decode(v) {
+    const seq = +v.slice(6, 10);
+    return {
+      dob: `${resolveYear(+v.slice(0, 2))}-${v.slice(2, 4)}-${v.slice(4, 6)}`,
+      gender: seq < 5000 ? 'Female' : 'Male',
+      citizenship: v[10] === '0' ? 'SA citizen'
+        : v[10] === '1' ? 'Permanent resident / non-citizen'
+        : 'Unsupported indicator',
+      serial: v.slice(6, 10)
+    };
+  }
+
+  function validate(raw) {
+    const id = String(raw ?? '').replace(/[\s-]/g, '');
+    const checks = [];
+    const isDigits = /^\d{13}$/.test(id);
+    checks.push({ label: 'Exactly 13 digits', ok: isDigits });
+
+    // can't meaningfully check the rest if the shape is wrong
+    if (!isDigits) {
+      checks.push({ label: 'Date, citizenship, register and checksum', ok: null, note: 'Not checked' });
+      return { valid: false, checks, decoded: null };
+    }
+
+    checks.push({ label: 'Valid, non-future date of birth', ok: validDate(id.slice(0, 6)) });
+    checks.push({ label: 'Citizenship indicator (0 or 1)', ok: id[10] === '0' || id[10] === '1' });
+    checks.push({ label: 'Register index (8 or 9)', ok: id[11] === '8' || id[11] === '9' });
+    checks.push({ label: 'Luhn checksum', ok: luhnValid(id) });
+
+    return { valid: checks.every(c => c.ok === true), checks, decoded: decode(id) };
+  }
+
+  // expose the pure functions so they can be unit tested from the console / a harness
+  window.SAID = { luhnDigit, luhnValid, validate, buildId, decode, resolveYear };
+
+  const ICON = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'
+  };
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+
+  let toastTimer;
+  function toast(msg, bad) {
+    const el = $('toast');
+    el.classList.toggle('bad', !!bad);
+    el.querySelector('.msg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // navigator.clipboard needs https or localhost; fall back to a hidden
+  // textarea + execCommand so this still works when opened from disk
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta);
+        try {
+          ta.select();
+          if (!document.execCommand('copy')) throw new Error('copy rejected');
+        } finally {
+          ta.remove();
+        }
+      }
+      toast('Copied to clipboard');
+      return true;
+    } catch (err) {
+      toast('Copy failed \u2014 select and copy manually', true);
+      return false;
+    }
+  }
+
+  function flashCopied(btn) {
+    if (btn.dataset.busy) return;          // don't capture the already-swapped markup
+    btn.dataset.busy = '1';
+    const original = btn.innerHTML;
+    btn.innerHTML = ICON.check + ' Copied';
+    setTimeout(() => { btn.innerHTML = original; delete btn.dataset.busy; }, 1600);
+  }
+
+  let currentSamples = [];
+
+  function renderSamples(samples) {
+    const cards = samples.map((id, i) => {
+      const r = validate(id);
+      const d = r.decoded;
+      const meta = d
+        ? `${esc(d.dob)} &middot; ${esc(d.gender)} &middot; ${esc(d.citizenship)}`
+        : 'Unable to decode';
+      return `<article class="sample">
+        <div class="sample-top">
+          <span class="sample-label">Sample ${String(i + 1).padStart(2, '0')}</span>
+          <span class="pill ${r.valid ? 'pass' : 'fail'}">${r.valid ? '\u2713 Valid' : '\u2715 Invalid'}</span>
+        </div>
+        <div class="idnum">${esc(id)}</div>
+        <div class="sample-meta">${meta}</div>
+        <button class="btn btn-secondary btn-small copy" type="button" data-id="${esc(id)}" aria-label="Copy sample ${esc(id)}">${ICON.copy} Copy</button>
+      </article>`;
+    }).join('');
+
+    $('generated').innerHTML = `
+      <div class="samples">${cards}</div>
+      <div class="samples-actions">
+        <button class="btn btn-secondary btn-small" id="copyAll" type="button">${ICON.copy} Copy all ${samples.length}</button>
+      </div>`;
+  }
+
+  // one listener on the container; samples are rebuilt on every generate
+  $('generated').addEventListener('click', async e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.classList.contains('copy')) {
+      if (await copyText(btn.dataset.id)) flashCopied(btn);
+    } else if (btn.id === 'copyAll') {
+      await copyText(currentSamples.join('\n'));
+    }
+  });
+
+  function renderValidation(r) {
+    const head = r.valid
+      ? `<div class="result-head pass"><span class="icon">${ICON.check}</span> Passes all format checks</div>`
+      : `<div class="result-head fail"><span class="icon">${ICON.x}</span> Does not pass format checks</div>`;
+
+    const rows = r.checks.map(c => {
+      const pill = c.ok === true
+        ? '<span class="pill pass">PASS</span>'
+        : c.ok === false
+          ? '<span class="pill fail">FAIL</span>'
+          : `<span class="pill neutral">${esc(c.note || 'Not checked')}</span>`;
+      return `<li><span>${esc(c.label)}</span>${pill}</li>`;
+    }).join('');
+
+    const d = r.decoded;
+    const details = (r.valid && d) ? `<div class="details">
+      <div><span>Date of birth</span><b>${esc(d.dob)}</b></div>
+      <div><span>Gender</span><b>${esc(d.gender)}</b></div>
+      <div><span>Citizenship</span><b>${esc(d.citizenship)}</b></div>
+      <div><span>Sequence</span><b>${esc(d.serial)}</b></div>
+    </div>` : '';
+
+    $('validationResult').innerHTML = `<div class="result">
+      ${head}
+      <ul class="checks">${rows}</ul>
+      ${details}
+      <p class="disclaimer">Format and checksum check only &mdash; this does not verify identity or Home Affairs registration.</p>
+    </div>`;
+  }
+
+  function setError(inputId, errId, msg) {
+    const err = $(errId), input = $(inputId);
+    if (msg) {
+      err.textContent = msg;
+      err.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      err.hidden = true;
+      err.textContent = '';
+      input.removeAttribute('aria-invalid');
+    }
+  }
+
+  $('dob').min = minISO();
+  $('dob').max = todayISO();
+
+  $('generate').addEventListener('click', () => {
+    const date = $('dob').value;
+    const gender = $('gender').value;
+    const citizenship = $('citizenship').value;
+    const count = Number($('quantity').value);
+    const lo = minISO(), hi = todayISO();
+
+    if (!date || date < lo || date > hi) {
+      setError('dob', 'genError', `Choose a date of birth between ${lo} and ${hi}.`);
+      return;
+    }
+    setError('dob', 'genError', '');
+
+    // Set dedupes; attempts guard keeps the loop finite if count ever exceeds the pool
+    const set = new Set();
+    for (let tries = 0; set.size < count && tries < count * 50; tries++) {
+      set.add(buildId(date, gender, citizenship));
+    }
+    currentSamples = [...set];
+    renderSamples(currentSamples);
+  });
+
+  $('idInput').addEventListener('input', e => {
+    setError('idInput', 'valError', '');
+    const clean = e.target.value.replace(/[\s-]/g, '');
+    // Validate once the number is complete (or over-long, so pasted junk fails visibly).
+    // Otherwise clear any stale result for a number that no longer exists.
+    if (clean.length >= 13) renderValidation(validate(clean));
+    else $('validationResult').innerHTML = '';
+  });
+
+  $('idInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); $('validate').click(); }
+  });
+
+  $('validate').addEventListener('click', () => {
+    const val = $('idInput').value.trim();
+    if (!val) {
+      $('validationResult').innerHTML = '';
+      setError('idInput', 'valError', 'Enter a 13-digit number to validate.');
+      return;
+    }
+    setError('idInput', 'valError', '');
+    renderValidation(validate(val));
+  });
+
+  $('example').addEventListener('click', () => {
+    const id = buildId('1990-06-15', 'M', '0');
+    $('idInput').value = id;
+    setError('idInput', 'valError', '');
+    renderValidation(validate(id));
+  });
+
+  // Tabs: roving tabindex + arrow/Home/End keys
+  const tabs = [$('genTab'), $('valTab')];
+  const panels = [$('generator'), $('validator')];
+
+  function setTab(index, focus) {
+    tabs.forEach((t, i) => {
+      t.setAttribute('aria-selected', String(i === index));
+      t.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+    if (focus) tabs[index].focus();
+    // only auto-focus the input where it won't pop a mobile keyboard
+    if (index === 1 && window.matchMedia('(pointer:fine)').matches) {
+      $('idInput').focus({ preventScroll: true });
+    }
+  }
+  tabs.forEach((t, i) => t.addEventListener('click', () => setTab(i)));
+  $('tablist').addEventListener('keydown', e => {
+    const cur = tabs.indexOf(document.activeElement);
+    if (cur < 0) return;
+    let next = null;
+    if (e.key === 'ArrowRight') next = (cur + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') next = (cur - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    tabs[next].focus();
+    setTab(next);
+  });
+
+  // populate on first paint so the page isn't empty
+  $('generate').click();
+})();
+</script>
+</body>
+</html>
